@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Intake screening — ELLER studio</title>
+<style>
+  :root {
+    --primary: #2B5797;
+    --primary-light: #3a6db5;
+    --primary-dark: #1e3f6e;
+    --accent: #333333;
+    --muted: #999999;
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --border: #e2e6ea;
+    --go: #28a745;
+    --caution: #e6a700;
+    --nogo: #d62828;
+    --score-0: #28a745;
+    --score-1: #9abf4a;
+    --score-2: #e6a700;
+    --score-3: #d62828;
+    --shadow: 0 1px 3px rgba(0,0,0,.04), 0 4px 12px rgba(0,0,0,.04);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--accent);
+    line-height: 1.5;
+    padding: 1.5rem 1rem 4rem;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 1.5rem;
+  }
+
+  @media (max-width: 900px) {
+    .container { grid-template-columns: 1fr; }
+    .sidebar { position: static !important; }
+  }
+
+  header {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: .5rem;
+  }
+
+  header h1 {
+    font-size: 1.5rem;
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  header p {
+    color: var(--muted);
+    font-size: .85rem;
+    margin-top: .15rem;
+  }
+
+  .toolbar {
+    display: flex;
+    gap: .5rem;
+    flex-wrap: wrap;
+  }
+
+  button, .btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    padding: .5rem .9rem;
+    border-radius: 8px;
+    font-size: .85rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .15s ease;
+  }
+
+  button:hover, .btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  button.primary {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+  }
+
+  button.primary:hover {
+    background: var(--primary-dark);
+    color: white;
+  }
+
+  button.danger { color: var(--nogo); }
+  button.danger:hover { border-color: var(--nogo); }
+
+  main {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    box-shadow: var(--shadow);
+  }
+
+  .card h2 {
+    font-size: 1.05rem;
+    color: var(--primary);
+    font-weight: 600;
+    margin-bottom: .8rem;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+  }
+
+  .card h2 .hint {
+    font-size: .75rem;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .grid-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .75rem;
+  }
+
+  @media (max-width: 600px) {
+    .grid-fields { grid-template-columns: 1fr; }
+  }
+
+  label {
+    display: block;
+    font-size: .8rem;
+    color: var(--muted);
+    margin-bottom: .25rem;
+    font-weight: 500;
+  }
+
+  input[type=text], input[type=date], textarea, select {
+    width: 100%;
+    padding: .5rem .7rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: .9rem;
+    font-family: inherit;
+    background: #fdfdfd;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: white;
+  }
+
+  textarea {
+    min-height: 50px;
+    resize: vertical;
+  }
+
+  /* Tabs for gates */
+  .tabs {
+    display: flex;
+    gap: .25rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1rem;
+  }
+
+  .tab {
+    padding: .6rem 1rem;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-weight: 500;
+    font-size: .9rem;
+  }
+
+  .tab.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+  }
+
+  .tab .tab-score {
+    display: inline-block;
+    margin-left: .4rem;
+    font-size: .75rem;
+    padding: 1px 7px;
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--muted);
+  }
+
+  .tab.active .tab-score {
+    background: var(--primary);
+    color: white;
+  }
+
+  .gate-panel { display: none; }
+  .gate-panel.active { display: block; }
+
+  /* Dimension row */
+  .dim-row {
+    padding: .85rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .dim-row:last-child { border-bottom: none; }
+
+  .dim-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: .5rem;
+  }
+
+  .dim-title {
+    font-weight: 600;
+    font-size: .9rem;
+    color: var(--accent);
+    flex: 1;
+  }
+
+  .dim-title .num {
+    color: var(--primary);
+    font-weight: 700;
+    margin-right: .3rem;
+  }
+
+  .dim-question {
+    font-size: .78rem;
+    color: var(--muted);
+    margin-top: .15rem;
+    font-weight: 400;
+  }
+
+  .score-group {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .score-btn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1.5px solid var(--border);
+    background: white;
+    color: var(--accent);
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: .9rem;
+    cursor: pointer;
+  }
+
+  .score-btn:hover {
+    border-color: var(--primary);
+  }
+
+  .score-btn.active[data-score="0"] { background: var(--score-0); border-color: var(--score-0); color: white; }
+  .score-btn.active[data-score="1"] { background: var(--score-1); border-color: var(--score-1); color: white; }
+  .score-btn.active[data-score="2"] { background: var(--score-2); border-color: var(--score-2); color: white; }
+  .score-btn.active[data-score="3"] { background: var(--score-3); border-color: var(--score-3); color: white; }
+
+  .dim-rubric {
+    margin-top: .4rem;
+    padding: .5rem .75rem;
+    background: #fafbfc;
+    border-left: 3px solid var(--border);
+    font-size: .78rem;
+    color: var(--accent);
+    display: none;
+  }
+
+  .dim-rubric.visible { display: block; }
+
+  .dim-rubric .rubric-item {
+    display: flex;
+    gap: .6rem;
+    padding: 2px 0;
+  }
+
+  .dim-rubric .rubric-item .rubric-score {
+    font-weight: 700;
+    min-width: 14px;
+  }
+
+  .dim-rubric .rubric-item[data-score="0"] .rubric-score { color: var(--score-0); }
+  .dim-rubric .rubric-item[data-score="1"] .rubric-score { color: var(--score-1); }
+  .dim-rubric .rubric-item[data-score="2"] .rubric-score { color: var(--score-2); }
+  .dim-rubric .rubric-item[data-score="3"] .rubric-score { color: var(--score-3); }
+
+  .info-toggle {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: .75rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  .info-toggle:hover { color: var(--primary); }
+
+  .evidence-input {
+    margin-top: .4rem;
+  }
+
+  .evidence-input textarea {
+    min-height: 40px;
+    font-size: .82rem;
+  }
+
+  /* Critical flags */
+  .flags-list {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+  }
+
+  .flag-row {
+    display: flex;
+    align-items: flex-start;
+    gap: .6rem;
+    padding: .45rem .65rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+
+  .flag-row:hover { background: #fafbfc; }
+  .flag-row.active {
+    background: #fff4f4;
+    border-color: var(--nogo);
+  }
+
+  .flag-row input[type=checkbox] {
+    margin-top: 3px;
+    cursor: pointer;
+  }
+
+  .flag-row .flag-code {
+    font-weight: 700;
+    color: var(--nogo);
+    font-size: .8rem;
+    min-width: 22px;
+  }
+
+  .flag-row .flag-desc {
+    font-size: .82rem;
+    color: var(--accent);
+  }
+
+  /* Timeline */
+  .timeline-row {
+    display: grid;
+    grid-template-columns: 110px 1fr 120px 30px;
+    gap: .5rem;
+    margin-bottom: .4rem;
+    align-items: start;
+  }
+
+  .timeline-row input, .timeline-row textarea {
+    font-size: .82rem;
+    padding: .4rem .55rem;
+  }
+
+  .row-delete {
+    color: var(--muted);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 1.1rem;
+    padding: 0;
+  }
+
+  .row-delete:hover { color: var(--nogo); }
+
+  .add-btn {
+    font-size: .82rem;
+    color: var(--primary);
+    background: transparent;
+    border: 1px dashed var(--border);
+    width: 100%;
+    padding: .55rem;
+    margin-top: .3rem;
+  }
+
+  .add-btn:hover {
+    border-color: var(--primary);
+    background: #f5f8fd;
+  }
+
+  /* Gate admin checklist */
+  .checklist { margin-top: .5rem; }
+  .checklist label {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .35rem 0;
+    font-size: .85rem;
+    color: var(--accent);
+    cursor: pointer;
+    font-weight: 400;
+  }
+  .checklist input[type=checkbox] { cursor: pointer; }
+
+  /* Sidebar */
+  .sidebar {
+    position: sticky;
+    top: 1.5rem;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .verdict-box {
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+
+  .verdict-box.go { border-color: var(--go); background: #f0faf2; }
+  .verdict-box.caution { border-color: var(--caution); background: #fff8e5; }
+  .verdict-box.nogo { border-color: var(--nogo); background: #fdf0f0; }
+
+  .verdict-emoji { font-size: 2.4rem; margin-bottom: .25rem; }
+  .verdict-label {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: .15rem;
+  }
+  .verdict-label.go { color: var(--go); }
+  .verdict-label.caution { color: var(--caution); }
+  .verdict-label.nogo { color: var(--nogo); }
+  .verdict-desc {
+    font-size: .8rem;
+    color: var(--muted);
+  }
+
+  .score-display {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary);
+    line-height: 1;
+  }
+
+  .score-display .total { color: var(--muted); font-size: 1.2rem; }
+
+  .sidebar-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: .9rem 1rem;
+    box-shadow: var(--shadow);
+  }
+
+  .sidebar-card h3 {
+    font-size: .8rem;
+    color: var(--muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    margin-bottom: .5rem;
+  }
+
+  .gate-summary {
+    display: flex;
+    justify-content: space-between;
+    padding: .25rem 0;
+    font-size: .85rem;
+  }
+
+  .gate-summary .gate-verdict {
+    font-size: .75rem;
+    padding: 1px 8px;
+    border-radius: 10px;
+    color: white;
+  }
+  .gate-summary .gate-verdict.go { background: var(--go); }
+  .gate-summary .gate-verdict.caution { background: var(--caution); }
+  .gate-summary .gate-verdict.nogo { background: var(--nogo); }
+  .gate-summary .gate-verdict.pending { background: var(--muted); }
+
+  .flag-alert {
+    background: #fff4f4;
+    border: 1px solid var(--nogo);
+    color: var(--nogo);
+    padding: .6rem .8rem;
+    border-radius: 8px;
+    font-size: .82rem;
+    margin-top: .5rem;
+  }
+
+  .flag-alert strong { display: block; margin-bottom: .2rem; }
+
+  /* Drafts modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+  }
+  .modal-backdrop.visible { display: flex; }
+
+  .modal {
+    background: white;
+    border-radius: 12px;
+    max-width: 520px;
+    width: 92vw;
+    max-height: 80vh;
+    overflow: auto;
+    padding: 1.5rem;
+  }
+
+  .modal h3 { margin-bottom: 1rem; color: var(--primary); }
+
+  .draft-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: .6rem .8rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: .4rem;
+  }
+
+  .draft-item .draft-meta {
+    font-size: .78rem;
+    color: var(--muted);
+  }
+
+  .draft-item .draft-actions { display: flex; gap: .3rem; }
+
+  .status-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-right: .3rem;
+    vertical-align: middle;
+  }
+  .status-dot.saved { background: var(--go); }
+  .status-dot.unsaved { background: var(--caution); }
+
+  .help-panel {
+    background: #f5f8fd;
+    border-left: 3px solid var(--primary);
+    padding: .7rem .9rem;
+    border-radius: 6px;
+    font-size: .82rem;
+    margin-bottom: 1rem;
+    color: var(--accent);
+    line-height: 1.45;
+  }
+
+  .help-panel strong { color: var(--primary); }
+
+  details summary {
+    cursor: pointer;
+    color: var(--primary);
+    font-size: .85rem;
+    margin: .25rem 0;
+  }
+
+  .catalog-item {
+    padding: .4rem 0;
+    border-bottom: 1px dashed var(--border);
+    font-size: .82rem;
+  }
+  .catalog-item:last-child { border-bottom: none; }
+  .catalog-item strong { color: var(--primary-dark); }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<header>
+  <div>
+    <h1>Intake screening</h1>
+    <p><span id="save-status" class="status-dot saved"></span><span id="save-text">Automaticky uloženo</span> · <a href="../wiki/company/intake-screening.md" style="color:var(--muted)">otevřít pravidla</a></p>
+  </div>
+  <div class="toolbar">
+    <button onclick="openDrafts()">📂 Rozpracované</button>
+    <button onclick="newForm()">＋ Nový lead</button>
+    <button onclick="exportMarkdown()">📄 Export MD</button>
+    <button onclick="exportJSON()" class="primary">⬇ Export JSON</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- 1. Základní údaje -->
+  <section class="card">
+    <h2>Základní údaje <span class="hint">· vyplnit po 1. kontaktu</span></h2>
+    <div class="grid-fields">
+      <div><label>Název klienta / leadu *</label><input type="text" id="f-name" placeholder="např. Firma s.r.o." oninput="onChange()"></div>
+      <div><label>První kontakt</label><input type="date" id="f-first-contact" oninput="onChange()"></div>
+      <div><label>Zdroj leadu</label>
+        <select id="f-source" oninput="onChange()">
+          <option value="">—</option>
+          <option value="doporuceni">Doporučení od stávajícího klienta</option>
+          <option value="web">Našli nás přes web</option>
+          <option value="cold">Studená poptávka</option>
+          <option value="jiny-partner">Partner / kolega z oboru</option>
+          <option value="jine">Jiné</option>
+        </select>
+      </div>
+      <div><label>Kanál 1. kontaktu</label>
+        <select id="f-channel" oninput="onChange()">
+          <option value="">—</option>
+          <option>Email</option><option>Telefon</option><option>Formulář</option>
+          <option>WhatsApp</option><option>LinkedIn</option><option>Osobní</option>
+        </select>
+      </div>
+      <div><label>Kontaktní osoba (jméno, role)</label><input type="text" id="f-contact" placeholder="Jan Novák, marketingový ředitel" oninput="onChange()"></div>
+      <div><label>Email / telefon</label><input type="text" id="f-contact-detail" placeholder="jan@firma.cz, +420…" oninput="onChange()"></div>
+      <div><label>Rozhodovací autorita kontaktu</label>
+        <select id="f-authority" oninput="onChange()">
+          <option value="">—</option>
+          <option value="decision">Ano (majitel / decision-maker)</option>
+          <option value="delegate">Delegát s mandátem</option>
+          <option value="nomandate">Delegát bez mandátu</option>
+          <option value="unclear">Nejasné</option>
+        </select>
+      </div>
+      <div><label>Termínový tlak</label>
+        <select id="f-urgency" oninput="onChange()">
+          <option value="">—</option>
+          <option value="none">Žádný</option>
+          <option value="normal">Běžný</option>
+          <option value="critical">Kritický („musíme spustit tento týden")</option>
+        </select>
+      </div>
+      <div style="grid-column: 1 / -1"><label>Poptávka (1 věta)</label><input type="text" id="f-ask" placeholder="Chce X pro Y, rozpočet Z" oninput="onChange()"></div>
+      <div><label>Odhadovaný rozsah</label><input type="text" id="f-scope" placeholder="30 h / 3 měsíce / retainer" oninput="onChange()"></div>
+      <div><label>Rozpočet klienta</label><input type="text" id="f-budget" placeholder="150 000 Kč / neuvedl" oninput="onChange()"></div>
+    </div>
+  </section>
+
+  <!-- 2. Brány -->
+  <section class="card">
+    <h2>Bodování v branách <span class="hint">· 0 = výborně, 3 = vážný problém</span></h2>
+    <div class="help-panel">
+      <strong>Jak to funguje:</strong> Každou dimenzi ohodnoť 0–3 body (klikni na tlačítko). Najeď na ℹ pro přesná kritéria. Součet a verdikt vidíš vpravo. Kritický flag (dole) sám spouští No-go.
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-gate="A" onclick="switchGate('A')">Brána A · 1. kontakt <span class="tab-score" id="tab-A">0</span></button>
+      <button class="tab" data-gate="B" onclick="switchGate('B')">Brána B · po nabídce <span class="tab-score" id="tab-B">0</span></button>
+      <button class="tab" data-gate="C" onclick="switchGate('C')">Brána C · před pracemi <span class="tab-score" id="tab-C">0</span></button>
+    </div>
+
+    <div id="gate-A" class="gate-panel active"></div>
+    <div id="gate-B" class="gate-panel"></div>
+    <div id="gate-C" class="gate-panel"></div>
+  </section>
+
+  <!-- 3. Kritické flags -->
+  <section class="card">
+    <h2>Kritické flags <span class="hint">· zaškrtnutý flag = auto No-go</span></h2>
+    <div class="flags-list" id="flags-list"></div>
+  </section>
+
+  <!-- 4. Kontrola administrativy (pro bránu C) -->
+  <section class="card">
+    <h2>Kontrola administrativy <span class="hint">· před zahájením ostrých prací</span></h2>
+    <div class="checklist" id="admin-checklist"></div>
+  </section>
+
+  <!-- 5. Timeline -->
+  <section class="card">
+    <h2>Timeline komunikace</h2>
+    <div id="timeline-rows"></div>
+    <button class="add-btn" onclick="addTimelineRow()">＋ Přidat záznam</button>
+  </section>
+
+  <!-- 6. Finální verdikt -->
+  <section class="card">
+    <h2>Finální verdikt</h2>
+    <div class="grid-fields">
+      <div><label>Verdikt</label>
+        <select id="f-verdict" oninput="onChange()">
+          <option value="">—</option>
+          <option value="go">🟢 Go</option>
+          <option value="caution">🟡 Caution s ochranami</option>
+          <option value="nogo">🔴 No-go</option>
+        </select>
+      </div>
+      <div><label>Datum rozhodnutí</label><input type="date" id="f-verdict-date" oninput="onChange()"></div>
+    </div>
+    <div style="margin-top: .75rem"><label>Odůvodnění (2–3 věty)</label><textarea id="f-rationale" oninput="onChange()"></textarea></div>
+    <div style="margin-top: .75rem"><label>Další krok</label><textarea id="f-next" oninput="onChange()" placeholder="Go → onboarding, Caution → ochrany do SOW, No-go → šablona odmítnutí"></textarea></div>
+  </section>
+
+  <!-- 7. Reference -->
+  <section class="card">
+    <h2>Reference — katalog a šablony mailů</h2>
+    <details>
+      <summary>📘 Katalog red flags (R1–R7)</summary>
+      <div id="rflags-catalog" style="margin-top:.5rem"></div>
+    </details>
+    <details>
+      <summary>✉ Šablona mailu — No-go / odmítnutí</summary>
+      <pre style="margin-top:.5rem; padding:.7rem; background:#fafbfc; border:1px solid var(--border); border-radius:6px; font-size:.82rem; white-space:pre-wrap; font-family:inherit" id="mail-nogo"></pre>
+      <button onclick="copyText('mail-nogo')" style="margin-top:.4rem">📋 Zkopírovat</button>
+    </details>
+    <details>
+      <summary>✉ Šablona mailu — Pauza prací (nezaplacená záloha)</summary>
+      <pre style="margin-top:.5rem; padding:.7rem; background:#fafbfc; border:1px solid var(--border); border-radius:6px; font-size:.82rem; white-space:pre-wrap; font-family:inherit" id="mail-pauza"></pre>
+      <button onclick="copyText('mail-pauza')" style="margin-top:.4rem">📋 Zkopírovat</button>
+    </details>
+  </section>
+
+</main>
+
+<aside class="sidebar">
+  <div class="verdict-box" id="verdict-box">
+    <div class="verdict-emoji" id="verdict-emoji">⏳</div>
+    <div class="verdict-label" id="verdict-label">Čeká se</div>
+    <div class="verdict-desc" id="verdict-desc">Zatím nezadáno</div>
+  </div>
+
+  <div class="sidebar-card">
+    <h3>Skóre brány <span id="sb-gate">A</span></h3>
+    <div class="score-display"><span id="sb-score">0</span><span class="total">/21</span></div>
+    <div id="sb-flag-alert"></div>
+  </div>
+
+  <div class="sidebar-card">
+    <h3>Přehled všech bran</h3>
+    <div class="gate-summary"><span>Brána A</span><span id="sum-A-score">0/21</span><span class="gate-verdict pending" id="sum-A-verdict">—</span></div>
+    <div class="gate-summary"><span>Brána B</span><span id="sum-B-score">0/21</span><span class="gate-verdict pending" id="sum-B-verdict">—</span></div>
+    <div class="gate-summary"><span>Brána C</span><span id="sum-C-score">0/21</span><span class="gate-verdict pending" id="sum-C-verdict">—</span></div>
+  </div>
+
+  <div class="sidebar-card">
+    <h3>Prahy</h3>
+    <div style="font-size:.8rem; line-height:1.8">
+      <div><span style="display:inline-block;width:10px;height:10px;background:var(--go);border-radius:50%;margin-right:.4rem"></span><strong>0–7</strong> Go — standard</div>
+      <div><span style="display:inline-block;width:10px;height:10px;background:var(--caution);border-radius:50%;margin-right:.4rem"></span><strong>8–14</strong> Caution s ochranami</div>
+      <div><span style="display:inline-block;width:10px;height:10px;background:var(--nogo);border-radius:50%;margin-right:.4rem"></span><strong>15+</strong> No-go</div>
+    </div>
+  </div>
+</aside>
+
+</div>
+
+<!-- Modal: Drafts -->
+<div class="modal-backdrop" id="drafts-modal" onclick="if(event.target===this)closeDrafts()">
+  <div class="modal">
+    <h3>Rozpracované leady</h3>
+    <div id="drafts-list"></div>
+    <div style="margin-top:1rem; display:flex; gap:.5rem; justify-content:space-between">
+      <div style="display:flex; gap:.5rem">
+        <label class="btn" style="cursor:pointer; margin:0">
+          ⬆ Importovat JSON
+          <input type="file" accept=".json" style="display:none" onchange="importJSON(event)">
+        </label>
+      </div>
+      <button onclick="closeDrafts()">Zavřít</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =====================================================
+// DATA DEFINICE
+// =====================================================
+
+const DIMENSIONS = [
+  { id: 'komunikace', name: 'Komunikační reciprocita', question: 'Odpovídá do 48 h, bere hovor, má čas na kick-off?', rubric: {
+    0: 'Odpovídá do 24 h, ochotně si domluví call, vidí v tom prioritu.',
+    1: 'Odpovídá do 48 h, call se domluví napodruhé.',
+    2: 'Odpovídá s několikadenním zpožděním, opakovaně ruší schůzky.',
+    3: 'Nedá se zastihnout, deleguje dotazy, na call „nemá čas" ani 10 minut v horizontu 14 dní.'
+  }},
+  { id: 'platba', name: 'Platební disciplína', question: 'Akceptuje zálohu? Ptá se na splátky, ne na slevy?', rubric: {
+    0: 'Akceptuje zálohu, ptá se jak a kam poslat peníze.',
+    1: 'Akceptuje, ale potřebuje připomenout termín.',
+    2: 'Chce spustit práce před zálohou, argumentuje tím, že to u jiných fungovalo.',
+    3: 'Odmítne zálohu, nebo ji neuhradí déle než 14 dní bez jasného důvodu.'
+  }},
+  { id: 'smlouva', name: 'Administrativní hygiena', question: 'Je smlouva/NDA řešená s jasným termínem, nebo „u právníka" bez deadlinu?', rubric: {
+    0: 'Smlouva podepsaná před kick-offem, NDA (pokud třeba) také.',
+    1: 'Smlouva se finalizuje, termín podpisu je jasný (do X dní).',
+    2: 'Smlouva „u právníka" bez deadlinu, klient ale reaguje na připomínky.',
+    3: 'Odmítá podepsat, trvale posouvá termín, nebo chce pracovat „na dobré slovo".'
+  }},
+  { id: 'realismus', name: 'Realismus očekávání', question: 'Rozpočet odpovídá rozsahu? Nesrovnává s nesouvisejícími zakázkami?', rubric: {
+    0: 'Má představu o rozpočtu i rozsahu, ptá se na trade-offy.',
+    1: 'Rozpočet trochu nižší, ale ochoten přizpůsobit rozsah.',
+    2: 'Srovnává cenu s „kamarádem, co to udělá za polovinu", chce 10× více než rozpočet.',
+    3: 'Srovnává harmonogram s nesouvisející zakázkou („u X to bylo za 4 dny"), odmítá realistické odhady.'
+  }},
+  { id: 'role', name: 'Respekt k rolím', question: 'Má klient rozhodovací autoritu, nebo deleguje na řetěz asistentů?', rubric: {
+    0: 'Majitel / decision-maker je v komunikaci a rozhoduje.',
+    1: 'Delegát s jasným mandátem vede komunikaci, decision-maker v kopii.',
+    2: 'Delegát bez mandátu, rozhodnutí se odkládají („musím to odsouhlasit").',
+    3: 'Nikdo nerozhoduje, komunikace se tříští mezi více lidí, vyjádření si protiřečí.'
+  }},
+  { id: 'emoce', name: 'Emoční stabilita', question: 'Reaguje věcně, nebo agresivně, vyčítavě, s obviňováním?', rubric: {
+    0: 'Věcná komunikace, při nejasnostech hledá řešení.',
+    1: 'Občas nervózní, ale po vysvětlení se vrátí k věcnosti.',
+    2: 'Opakovaně vyčítá ELLER studiu chyby, které nejsou naše.',
+    3: 'Agresivní tón, obviňování, srovnávání ELLER studia s předchozí agenturou bez sebereflexe.'
+  }},
+  { id: 'reference', name: 'Reference / zdroj', question: 'Odkud poptávka přišla? Warm intro vs. studená poptávka?', rubric: {
+    0: 'Doporučení od stávajícího klienta nebo parťáka (warm intro).',
+    1: 'Sami nás objevili přes web / case study, mají konkrétní představu.',
+    2: 'Studená poptávka, obecný dotaz „co umíte".',
+    3: 'Poptávka po odmítnutí u jiné agentury, bez sdělení důvodu rozchodu.'
+  }}
+];
+
+const FLAGS = [
+  { code: 'F1', desc: 'Klient odmítá zálohu nebo ji posouvá o více než 14 dní bez jasného důvodu.' },
+  { code: 'F2', desc: 'Požaduje zahájení prací před podpisem smlouvy a současně urguje kritickým termínem („musíme spustit tento týden").' },
+  { code: 'F3', desc: 'Při první komunikaci obviňuje předchozí agenturu bez sebereflexe („okradli nás, nic neuměli").' },
+  { code: 'F4', desc: 'Srovnává nabídku s „kamarádem, co to udělá za polovinu" po prezentaci ceny.' },
+  { code: 'F5', desc: 'Není ochoten 10minutový kick-off call ani v horizontu 2 týdnů.' },
+  { code: 'F6', desc: 'V průběhu vyjednávání mění rozsah o více než 50 % bez úpravy ceny a termínu.' },
+  { code: 'F7', desc: 'Komunikuje s námi dva a více lidí bez jasných rolí, vyjádření si protiřečí.' }
+];
+
+const ADMIN_ITEMS = [
+  { id: 'smlouva', label: 'Smlouva podepsaná (nebo jasný termín do 7 dní)' },
+  { id: 'zaloha', label: 'Záloha uhrazená (nebo potvrzený příkaz s termínem)' },
+  { id: 'kickoff', label: 'Kick-off call proběhl' },
+  { id: 'kontakt', label: 'Jeden kontakt s rozhodovacím mandátem jmenován' }
+];
+
+const R_CATALOG = [
+  { code: 'R1', title: '„U jiného projektu to bylo za X dní"', signal: 'Klient srovnává harmonogram s nesouvisející, obvykle menší zakázkou.', reakce: 'Jasně uvést rozdíly v rozsahu a závislostech. Pokud klient trvá, +2 v dimenzi 4, případně ukončit.' },
+  { code: 'R2', title: '„Smlouva u právníka" bez termínu', signal: 'Smlouva se vleče více než 7 dní bez data podpisu.', reakce: 'Požadovat termín do 7 dní, jinak pauza. Pokud klient odmítá, hrozí flag F2.' },
+  { code: 'R3', title: 'Záloha neuhrazena > 7 dní po splatnosti', signal: 'Faktura po splatnosti, klient odpovídá vyhýbavě nebo neodpovídá.', reakce: 'Pauza veškerých prací, písemně potvrdit. Bez platby do dalších 7 dní spolupráce končí.' },
+  { code: 'R4', title: 'Tlak na rychlost bez reciprocity', signal: 'Klient volá po výsledcích, aniž by splnil své závazky.', reakce: 'Narovinu pojmenovat nerovnováhu, citovat vlastní dohody klienta. Pokud nereaguje, ukončit.' },
+  { code: 'R5', title: 'Vágní kritika výstupů', signal: '„Přijde mi to obecné", „působí to AI-ově", bez konkrétních příkladů.', reakce: 'Vyžádat si konkrétní příklady písemně. Pokud neumí, je to signál konce.' },
+  { code: 'R6', title: 'Řetěz delegátů bez mandátu', signal: 'S majitelem se mluví jen přes asistenta, smyčka bez rozhodnutí.', reakce: 'Vyžádat jeden kontakt s mandátem, jmenovat ho ve smlouvě.' },
+  { code: 'R7', title: 'Opakované „mám rušný týden" + tlak na výstupy', signal: 'Klient dvakrát a víckrát odmítne call, ale tlačí na výsledky.', reakce: 'Nabídnout asynchronní formu, kick-off call trvat jako podmínka. Jinak pauza.' }
+];
+
+const MAIL_NOGO = `Dobrý den, {jméno},
+
+děkujeme za zájem o spolupráci a za čas, který jste nám věnoval.
+
+Po zvážení rozsahu a současného vytížení našeho týmu jsme se rozhodli do spolupráce nejít. Nechceme Vám slibovat kapacity, které bychom nemohli plnit způsobem, který by projektu skutečně prospěl.
+
+Přejeme Vám, ať najdete parťáky, kteří budou přesně sedět. Pokud by se v budoucnu situace u nás změnila, ozveme se.
+
+Tým ELLER studio`;
+
+const MAIL_PAUZA = `Dobrý den, {jméno},
+
+aktuálně nám nedorazila úhrada zálohové faktury {číslo} (splatná {datum}). Do jejího připsání musíme pozastavit práce na projektu. Alokované kapacity kolegů se přesouvají na jiné zakázky.
+
+Potvrďte prosím, zda je platba v procesu, a pošlete případně předpokládaný termín. Jakmile platba dorazí, obnovíme práce v následujících 48 hodinách.
+
+Tým ELLER studio`;
+
+// =====================================================
+// STATE
+// =====================================================
+
+let state = blankState();
+let currentGate = 'A';
+let saveTimer = null;
+
+function blankState() {
+  return {
+    version: 1,
+    created: new Date().toISOString(),
+    updated: new Date().toISOString(),
+    meta: {
+      name: '', firstContact: '', source: '', channel: '',
+      contact: '', contactDetail: '', authority: '', urgency: '',
+      ask: '', scope: '', budget: ''
+    },
+    gates: {
+      A: { scores: {}, evidence: {}, rubricsOpen: {} },
+      B: { scores: {}, evidence: {}, rubricsOpen: {} },
+      C: { scores: {}, evidence: {}, rubricsOpen: {} }
+    },
+    flags: {},
+    admin: {},
+    timeline: [],
+    verdict: { decision: '', date: '', rationale: '', next: '' }
+  };
+}
+
+// =====================================================
+// RENDER
+// =====================================================
+
+function renderAllGates() {
+  ['A','B','C'].forEach(g => renderGate(g));
+}
+
+function renderGate(gate) {
+  const el = document.getElementById('gate-' + gate);
+  el.innerHTML = '';
+  DIMENSIONS.forEach((dim, i) => {
+    const score = state.gates[gate].scores[dim.id];
+    const evidence = state.gates[gate].evidence[dim.id] || '';
+    const rubricOpen = state.gates[gate].rubricsOpen[dim.id];
+    const row = document.createElement('div');
+    row.className = 'dim-row';
+    row.innerHTML = `
+      <div class="dim-header">
+        <div class="dim-title">
+          <span class="num">${i+1}.</span>${dim.name}
+          <button class="info-toggle" onclick="toggleRubric('${gate}','${dim.id}')">${rubricOpen?'▾':'ℹ'} kritéria</button>
+          <div class="dim-question">${dim.question}</div>
+        </div>
+        <div class="score-group">
+          ${[0,1,2,3].map(n => `<button class="score-btn${score===n?' active':''}" data-score="${n}" onclick="setScore('${gate}','${dim.id}',${n})">${n}</button>`).join('')}
+        </div>
+      </div>
+      <div class="dim-rubric${rubricOpen?' visible':''}">
+        ${[0,1,2,3].map(n => `<div class="rubric-item" data-score="${n}"><span class="rubric-score">${n}</span><span>${escapeHtml(dim.rubric[n])}</span></div>`).join('')}
+      </div>
+      <div class="evidence-input">
+        <textarea placeholder="Poznámka / evidence (volitelné)" oninput="setEvidence('${gate}','${dim.id}',this.value)">${escapeHtml(evidence)}</textarea>
+      </div>`;
+    el.appendChild(row);
+  });
+}
+
+function renderFlags() {
+  const el = document.getElementById('flags-list');
+  el.innerHTML = '';
+  FLAGS.forEach(f => {
+    const checked = state.flags[f.code];
+    const row = document.createElement('label');
+    row.className = 'flag-row' + (checked ? ' active' : '');
+    row.innerHTML = `
+      <input type="checkbox" ${checked?'checked':''} onchange="toggleFlag('${f.code}')">
+      <span class="flag-code">${f.code}</span>
+      <span class="flag-desc">${escapeHtml(f.desc)}</span>`;
+    el.appendChild(row);
+  });
+}
+
+function renderAdminChecklist() {
+  const el = document.getElementById('admin-checklist');
+  el.innerHTML = '';
+  ADMIN_ITEMS.forEach(item => {
+    const checked = state.admin[item.id];
+    const label = document.createElement('label');
+    label.innerHTML = `<input type="checkbox" ${checked?'checked':''} onchange="toggleAdmin('${item.id}')"> ${escapeHtml(item.label)}`;
+    el.appendChild(label);
+  });
+}
+
+function renderTimeline() {
+  const el = document.getElementById('timeline-rows');
+  el.innerHTML = '';
+  state.timeline.forEach((row, i) => {
+    const div = document.createElement('div');
+    div.className = 'timeline-row';
+    div.innerHTML = `
+      <input type="date" value="${escapeAttr(row.date || '')}" oninput="updateTimeline(${i},'date',this.value)">
+      <input type="text" placeholder="Co se stalo (1 věta)" value="${escapeAttr(row.event || '')}" oninput="updateTimeline(${i},'event',this.value)">
+      <input type="text" placeholder="Kdo" value="${escapeAttr(row.who || '')}" oninput="updateTimeline(${i},'who',this.value)">
+      <button class="row-delete" onclick="removeTimelineRow(${i})" title="Smazat">×</button>`;
+    el.appendChild(div);
+  });
+}
+
+function renderCatalog() {
+  const el = document.getElementById('rflags-catalog');
+  el.innerHTML = R_CATALOG.map(r => `
+    <div class="catalog-item">
+      <strong>${r.code} · ${escapeHtml(r.title)}</strong><br>
+      <em>Signál:</em> ${escapeHtml(r.signal)}<br>
+      <em>Reakce:</em> ${escapeHtml(r.reakce)}
+    </div>`).join('');
+  document.getElementById('mail-nogo').textContent = MAIL_NOGO;
+  document.getElementById('mail-pauza').textContent = MAIL_PAUZA;
+}
+
+function updateSidebar() {
+  const scores = ['A','B','C'].map(calcScore);
+  ['A','B','C'].forEach((g,i) => {
+    document.getElementById('tab-'+g).textContent = scores[i];
+    document.getElementById('sum-'+g+'-score').textContent = scores[i] + '/21';
+    const v = verdictFor(scores[i], hasActiveFlag());
+    const vEl = document.getElementById('sum-'+g+'-verdict');
+    vEl.className = 'gate-verdict ' + (scores[i] === 0 && !hasActiveFlag() ? 'pending' : v);
+    vEl.textContent = scores[i] === 0 && !hasActiveFlag() ? '—' : (v === 'go' ? 'Go' : v === 'caution' ? 'Caution' : 'No-go');
+  });
+
+  const cur = calcScore(currentGate);
+  document.getElementById('sb-gate').textContent = currentGate;
+  document.getElementById('sb-score').textContent = cur;
+
+  const activeFlags = FLAGS.filter(f => state.flags[f.code]);
+  const flagEl = document.getElementById('sb-flag-alert');
+  if (activeFlags.length) {
+    flagEl.className = 'flag-alert';
+    flagEl.innerHTML = `<strong>Aktivní kritické flags:</strong>${activeFlags.map(f => f.code).join(', ')} → auto No-go`;
+  } else {
+    flagEl.innerHTML = '';
+    flagEl.className = '';
+  }
+
+  const verdict = verdictFor(cur, activeFlags.length > 0);
+  const empty = cur === 0 && !activeFlags.length && !state.meta.name;
+  const box = document.getElementById('verdict-box');
+  const emoji = document.getElementById('verdict-emoji');
+  const label = document.getElementById('verdict-label');
+  const desc = document.getElementById('verdict-desc');
+  box.className = 'verdict-box' + (empty ? '' : ' ' + verdict);
+  if (empty) {
+    emoji.textContent = '⏳';
+    label.textContent = 'Čeká se';
+    label.className = 'verdict-label';
+    desc.textContent = 'Vyplň Bránu ' + currentGate;
+  } else if (verdict === 'go') {
+    emoji.textContent = '🟢';
+    label.textContent = 'Go';
+    label.className = 'verdict-label go';
+    desc.textContent = 'Standardní onboarding';
+  } else if (verdict === 'caution') {
+    emoji.textContent = '🟡';
+    label.textContent = 'Caution';
+    label.className = 'verdict-label caution';
+    desc.textContent = 'Jet s ochranami';
+  } else {
+    emoji.textContent = '🔴';
+    label.textContent = 'No-go';
+    label.className = 'verdict-label nogo';
+    desc.textContent = activeFlags.length ? 'Kritický flag' : 'Skóre 15+';
+  }
+}
+
+function calcScore(gate) {
+  const scores = state.gates[gate].scores;
+  return DIMENSIONS.reduce((sum, d) => sum + (scores[d.id] || 0), 0);
+}
+
+function hasActiveFlag() {
+  return FLAGS.some(f => state.flags[f.code]);
+}
+
+function verdictFor(score, hasFlag) {
+  if (hasFlag) return 'nogo';
+  if (score >= 15) return 'nogo';
+  if (score >= 8) return 'caution';
+  return 'go';
+}
+
+// =====================================================
+// ACTIONS
+// =====================================================
+
+function setScore(gate, dimId, score) {
+  state.gates[gate].scores[dimId] = state.gates[gate].scores[dimId] === score ? undefined : score;
+  renderGate(gate);
+  onChange();
+}
+
+function setEvidence(gate, dimId, value) {
+  state.gates[gate].evidence[dimId] = value;
+  debounceSave();
+}
+
+function toggleRubric(gate, dimId) {
+  state.gates[gate].rubricsOpen[dimId] = !state.gates[gate].rubricsOpen[dimId];
+  renderGate(gate);
+}
+
+function toggleFlag(code) {
+  state.flags[code] = !state.flags[code];
+  renderFlags();
+  onChange();
+}
+
+function toggleAdmin(id) {
+  state.admin[id] = !state.admin[id];
+  renderAdminChecklist();
+  onChange();
+}
+
+function switchGate(gate) {
+  currentGate = gate;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.gate === gate));
+  document.querySelectorAll('.gate-panel').forEach(p => p.classList.toggle('active', p.id === 'gate-' + gate));
+  updateSidebar();
+}
+
+function addTimelineRow() {
+  state.timeline.push({ date: new Date().toISOString().slice(0,10), event: '', who: '' });
+  renderTimeline();
+  onChange();
+}
+
+function updateTimeline(i, field, value) {
+  state.timeline[i][field] = value;
+  debounceSave();
+}
+
+function removeTimelineRow(i) {
+  state.timeline.splice(i, 1);
+  renderTimeline();
+  onChange();
+}
+
+function readMeta() {
+  state.meta.name = val('f-name');
+  state.meta.firstContact = val('f-first-contact');
+  state.meta.source = val('f-source');
+  state.meta.channel = val('f-channel');
+  state.meta.contact = val('f-contact');
+  state.meta.contactDetail = val('f-contact-detail');
+  state.meta.authority = val('f-authority');
+  state.meta.urgency = val('f-urgency');
+  state.meta.ask = val('f-ask');
+  state.meta.scope = val('f-scope');
+  state.meta.budget = val('f-budget');
+  state.verdict.decision = val('f-verdict');
+  state.verdict.date = val('f-verdict-date');
+  state.verdict.rationale = val('f-rationale');
+  state.verdict.next = val('f-next');
+}
+
+function writeMeta() {
+  set('f-name', state.meta.name);
+  set('f-first-contact', state.meta.firstContact);
+  set('f-source', state.meta.source);
+  set('f-channel', state.meta.channel);
+  set('f-contact', state.meta.contact);
+  set('f-contact-detail', state.meta.contactDetail);
+  set('f-authority', state.meta.authority);
+  set('f-urgency', state.meta.urgency);
+  set('f-ask', state.meta.ask);
+  set('f-scope', state.meta.scope);
+  set('f-budget', state.meta.budget);
+  set('f-verdict', state.verdict.decision);
+  set('f-verdict-date', state.verdict.date);
+  set('f-rationale', state.verdict.rationale);
+  set('f-next', state.verdict.next);
+}
+
+function val(id) { return document.getElementById(id).value; }
+function set(id, v) { document.getElementById(id).value = v || ''; }
+
+function onChange() {
+  readMeta();
+  updateSidebar();
+  debounceSave();
+}
+
+function debounceSave() {
+  setSaveStatus('unsaved');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(save, 600);
+}
+
+function setSaveStatus(s) {
+  const dot = document.getElementById('save-status');
+  const txt = document.getElementById('save-text');
+  dot.className = 'status-dot ' + s;
+  txt.textContent = s === 'saved' ? 'Automaticky uloženo' : 'Ukládám…';
+}
+
+// =====================================================
+// PERSISTENCE (localStorage)
+// =====================================================
+
+const LS_PREFIX = 'intake-screening:';
+const LS_CURRENT = 'intake-screening:__current';
+
+function save() {
+  readMeta();
+  state.updated = new Date().toISOString();
+  const key = state.meta.name ? LS_PREFIX + slugify(state.meta.name) : LS_CURRENT;
+  localStorage.setItem(key, JSON.stringify(state));
+  localStorage.setItem(LS_CURRENT, key);
+  setSaveStatus('saved');
+}
+
+function loadCurrent() {
+  const key = localStorage.getItem(LS_CURRENT);
+  if (!key) return false;
+  const raw = localStorage.getItem(key);
+  if (!raw) return false;
+  try {
+    state = { ...blankState(), ...JSON.parse(raw) };
+    return true;
+  } catch (e) { return false; }
+}
+
+function listDrafts() {
+  const drafts = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key.startsWith(LS_PREFIX) && key !== LS_CURRENT) {
+      try {
+        const d = JSON.parse(localStorage.getItem(key));
+        drafts.push({ key, ...d });
+      } catch (e) {}
+    }
+  }
+  return drafts.sort((a,b) => (b.updated || '').localeCompare(a.updated || ''));
+}
+
+function openDrafts() {
+  const drafts = listDrafts();
+  const list = document.getElementById('drafts-list');
+  if (!drafts.length) {
+    list.innerHTML = '<div style="color:var(--muted); font-size:.85rem">Žádné rozpracované leady. Začni nový přes „＋ Nový lead".</div>';
+  } else {
+    list.innerHTML = drafts.map(d => {
+      const score = ['A','B','C'].map(g => calcScoreFor(d, g)).join('/');
+      const verdict = d.verdict?.decision || 'rozpracováno';
+      return `
+        <div class="draft-item">
+          <div>
+            <div><strong>${escapeHtml(d.meta?.name || '(bez názvu)')}</strong></div>
+            <div class="draft-meta">${score} · ${escapeHtml(verdict)} · ${formatDate(d.updated)}</div>
+          </div>
+          <div class="draft-actions">
+            <button onclick="loadDraft('${d.key}')">Otevřít</button>
+            <button class="danger" onclick="deleteDraft('${d.key}')">Smazat</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+  document.getElementById('drafts-modal').classList.add('visible');
+}
+
+function closeDrafts() {
+  document.getElementById('drafts-modal').classList.remove('visible');
+}
+
+function loadDraft(key) {
+  const raw = localStorage.getItem(key);
+  if (!raw) return;
+  state = { ...blankState(), ...JSON.parse(raw) };
+  localStorage.setItem(LS_CURRENT, key);
+  hydrateAll();
+  closeDrafts();
+}
+
+function deleteDraft(key) {
+  if (!confirm('Smazat tento lead? Tuto akci nelze vrátit.')) return;
+  localStorage.removeItem(key);
+  if (localStorage.getItem(LS_CURRENT) === key) {
+    localStorage.removeItem(LS_CURRENT);
+  }
+  openDrafts();
+}
+
+function newForm() {
+  if (state.meta.name || calcScore('A') + calcScore('B') + calcScore('C') > 0) {
+    if (!confirm('Začít nový lead? Rozpracovaný zůstane v rozpracovaných.')) return;
+    save();
+  }
+  state = blankState();
+  localStorage.removeItem(LS_CURRENT);
+  hydrateAll();
+}
+
+function calcScoreFor(data, gate) {
+  const g = data.gates?.[gate];
+  if (!g?.scores) return 0;
+  return DIMENSIONS.reduce((s, d) => s + (g.scores[d.id] || 0), 0);
+}
+
+// =====================================================
+// IMPORT / EXPORT
+// =====================================================
+
+function exportJSON() {
+  readMeta();
+  state.updated = new Date().toISOString();
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  downloadBlob(blob, (slugify(state.meta.name) || 'lead') + '-intake.json');
+}
+
+function importJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      state = { ...blankState(), ...JSON.parse(e.target.result) };
+      hydrateAll();
+      closeDrafts();
+      save();
+    } catch (err) {
+      alert('Chyba při čtení JSON: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function exportMarkdown() {
+  readMeta();
+  const md = buildMarkdown();
+  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+  downloadBlob(blob, (slugify(state.meta.name) || 'lead') + '.md');
+}
+
+function buildMarkdown() {
+  const name = state.meta.name || '{Název klienta}';
+  const today = new Date().toISOString().slice(0,10);
+  const scoreA = calcScore('A'), scoreB = calcScore('B'), scoreC = calcScore('C');
+  const activeFlags = FLAGS.filter(f => state.flags[f.code]).map(f => f.code);
+  const v = state.verdict.decision;
+  const verdictLabel = v === 'go' ? '🟢 Go' : v === 'caution' ? '🟡 Caution s ochranami' : v === 'nogo' ? '🔴 No-go' : 'zatím nevyhodnoceno';
+
+  let md = `---\nname: "${escapeYaml(name)}"\ntype: lead\nstatus: potential\ntags:\n  phase: lead\nlast_updated: ${today}\nintake_score: ${scoreC || scoreB || scoreA || 'null'}\nintake_verdict: ${v || 'null'}\nintake_date: ${state.verdict.date || 'null'}\nintake_gates:\n  A: { score: ${scoreA}, date: null }\n  B: { score: ${scoreB}, date: null }\n  C: { score: ${scoreC}, date: ${state.verdict.date ? '"'+state.verdict.date+'"' : 'null'} }\nintake_critical_flags: [${activeFlags.join(', ')}]\n---\n\n`;
+
+  md += `# ${name} — intake screening\n\n## Základní údaje\n\n`;
+  md += mdKV('Zdroj leadu', labelFor('source', state.meta.source));
+  md += mdKV('První kontakt', fmtDate(state.meta.firstContact) + (state.meta.channel ? ', ' + state.meta.channel : ''));
+  md += mdKV('Kontaktní osoba', state.meta.contact);
+  md += mdKV('Kontakt', state.meta.contactDetail);
+  md += mdKV('Rozhodovací autorita', labelFor('authority', state.meta.authority));
+  md += mdKV('Termínový tlak', labelFor('urgency', state.meta.urgency));
+  md += mdKV('Poptávka', state.meta.ask);
+  md += mdKV('Odhadovaný rozsah', state.meta.scope);
+  md += mdKV('Rozpočet klienta', state.meta.budget);
+
+  if (state.timeline.length) {
+    md += '\n## Timeline komunikace\n\n| Datum | Kdo | Obsah |\n|-------|-----|-------|\n';
+    state.timeline.forEach(r => {
+      md += `| ${r.date || ''} | ${escapeMd(r.who || '')} | ${escapeMd(r.event || '')} |\n`;
+    });
+  }
+
+  ['A','B','C'].forEach(g => {
+    const score = calcScore(g);
+    md += `\n## Brána ${g}${g==='A'?' — po 1. kontaktu':g==='B'?' — po prezentaci nabídky':' — před zahájením prací'}\n\n`;
+    md += '| # | Dimenze | Body | Evidence |\n|---|---------|------|----------|\n';
+    DIMENSIONS.forEach((dim, i) => {
+      const s = state.gates[g].scores[dim.id];
+      const ev = state.gates[g].evidence[dim.id] || '';
+      md += `| ${i+1} | ${dim.name} | ${s !== undefined ? s : '_'} | ${escapeMd(ev)} |\n`;
+    });
+    md += `| | **Součet** | **${score} / 21** | |\n`;
+  });
+
+  md += '\n## Kritické flags\n\n';
+  FLAGS.forEach(f => {
+    md += `- [${state.flags[f.code] ? 'x' : ' '}] ${f.code} — ${f.desc}\n`;
+  });
+
+  md += '\n## Kontrola administrativy\n\n';
+  ADMIN_ITEMS.forEach(item => {
+    md += `- [${state.admin[item.id] ? 'x' : ' '}] ${item.label}\n`;
+  });
+
+  md += `\n## Finální verdikt\n\n- **Verdikt:** ${verdictLabel}\n- **Datum:** ${state.verdict.date || '—'}\n- **Odůvodnění:** ${state.verdict.rationale || '—'}\n- **Další krok:** ${state.verdict.next || '—'}\n`;
+
+  md += '\n## Retro (vyplnit po 3 měsících)\n\n- Spolupráce dopadla: _\n- Verdikt byl: _\n- Co upravit v mechanizmu: _\n- Nový red flag do katalogu: _\n';
+
+  return md;
+}
+
+function mdKV(k, v) { return `- **${k}:** ${v || '—'}\n`; }
+
+function labelFor(field, value) {
+  const maps = {
+    source: { doporuceni: 'Doporučení od stávajícího klienta', web: 'Našli nás přes web', cold: 'Studená poptávka', 'jiny-partner': 'Partner / kolega z oboru', jine: 'Jiné' },
+    authority: { decision: 'Majitel / decision-maker', delegate: 'Delegát s mandátem', nomandate: 'Delegát bez mandátu', unclear: 'Nejasné' },
+    urgency: { none: 'Žádný', normal: 'Běžný', critical: 'Kritický' }
+  };
+  return maps[field]?.[value] || value || '';
+}
+
+function fmtDate(d) {
+  if (!d) return '';
+  const [y,m,day] = d.split('-');
+  return `${parseInt(day)}. ${parseInt(m)}. ${y}`;
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function copyText(id) {
+  const text = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    alert('Zkopírováno do schránky.');
+  });
+}
+
+// =====================================================
+// UTIL
+// =====================================================
+
+function slugify(s) {
+  return (s || '').toLowerCase()
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function escapeAttr(s) { return escapeHtml(s); }
+function escapeYaml(s) { return String(s || '').replace(/"/g, '\\"'); }
+function escapeMd(s) { return String(s || '').replace(/\|/g, '\\|').replace(/\n/g, ' '); }
+function formatDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return d.toLocaleString('cs-CZ', { day:'numeric', month:'numeric', year:'numeric', hour:'2-digit', minute:'2-digit' });
+}
+
+// =====================================================
+// INIT
+// =====================================================
+
+function hydrateAll() {
+  writeMeta();
+  renderAllGates();
+  renderFlags();
+  renderAdminChecklist();
+  renderTimeline();
+  updateSidebar();
+}
+
+renderCatalog();
+if (!loadCurrent()) state = blankState();
+hydrateAll();
+setSaveStatus('saved');
+</script>
+
+</body>
+</html>
